@@ -81,6 +81,7 @@ h2 .more{margin-left:auto;font-size:13px;font-weight:normal}
 .qbtn .qt{font-weight:bold;font-size:16px}
 .qbtn .qt:before{content:"\1F4C4  "}
 .qbtn .qs{font-size:12px;opacity:.85;margin-top:2px}
+.acts{display:flex;gap:6px;flex:0 0 auto}
 .place{margin-top:6px;font-size:16px;font-weight:bold;color:var(--navy)}
 .place .pl{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background:var(--blue);border-radius:4px;padding:1px 8px;margin-right:8px;vertical-align:2px}
 .pts{white-space:pre-wrap;background:#fafbfc;border-left:3px solid var(--blue);padding:8px 12px;margin-top:8px;font-size:14px}
@@ -278,7 +279,7 @@ function respRow(r,closed){
   else if(n===null)b='<span class="badge">期限なし</span>';
   else if(n===0)b='<span class="badge red">本日締切</span>';
   else b='<span class="badge'+(n<=3?' red':n<=7?' orange':'')+'">あと'+n+'日</span>';
-  return '<div class="row"><div class="d">'+(r['回答期限']?fd(r['回答期限'])+'まで':'')+'</div><div class="x"><div class="ttl">'+esc(r['行事・会議名'])+'</div><div class="meta">'+esc([r['回答方法'],r['依頼元'],r['備考']].filter(Boolean).join(' / '))+'</div></div>'+b+(closed?'':link(r['回答先URL'],'回答する'))+'</div>';
+  return '<div class="row"><div class="d">'+(r['回答期限']?fd(r['回答期限'])+'まで':'')+'</div><div class="x"><div class="ttl">'+esc(r['行事・会議名'])+'</div><div class="meta">'+esc([r['回答方法'],r['依頼元'],r['備考']].filter(Boolean).join(' / '))+'</div></div>'+b+'<span class="acts">'+link(r['案内文URL'],'案内文','sub')+(closed?'':link(r['回答先URL'],'回答する'))+'</span></div>';
 }
 
 function deadlines(){
