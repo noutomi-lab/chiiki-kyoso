@@ -74,6 +74,8 @@ h2 .more{margin-left:auto;font-size:13px;font-weight:normal}
 .datebox .w{font-size:12px;color:var(--muted)}
 .next .info{flex:1;min-width:220px}
 .next .info .nm{font-size:16px;font-weight:bold}
+.place{margin-top:6px;font-size:16px;font-weight:bold;color:var(--navy)}
+.place .pl{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background:var(--blue);border-radius:4px;padding:1px 8px;margin-right:8px;vertical-align:2px}
 .pts{white-space:pre-wrap;background:#fafbfc;border-left:3px solid var(--blue);padding:8px 12px;margin-top:8px;font-size:14px}
 
 /* lists */
@@ -217,6 +219,16 @@ function countdowns(){
   }).join('')+'</div>';
 }
 
+/* 場所は委員会記録→カレンダーの場所の順で探し、必ず表示する */
+function meetPlace(m){
+  var pl=String(m['場所']||'').trim(), tm=String(m['時間']||'').trim();
+  var bad=!pl||/未定|参照|確認/.test(pl);
+  var ev=(D.events||[]).filter(function(e){return e.date===String(m['開催日']).slice(0,10)&&/委員会/.test(e.title);})[0];
+  if(bad&&ev&&ev.location)pl=ev.location;
+  if(!tm&&ev&&ev.time)tm=ev.time+'〜';
+  if(!pl||/参照|確認/.test(pl))pl='未定(決まり次第掲載いたします)';
+  return {place:pl,time:tm};
+}
 function nextMeeting(){
   var ms=D.meetings.filter(function(m){var n=diff(m['開催日']);return n!==null&&n>=0;}).sort(function(a,b){return pd(a['開催日'])-pd(b['開催日']);});
   if(!ms.length)return '<div class="card empty">予定されている委員会はありません。</div>';
@@ -224,7 +236,8 @@ function nextMeeting(){
   var docs=D.materials.filter(function(x){return x['会議名']===m['会議名'];});
   return '<div class="card next"><div class="datebox"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">('+WD[d.getDay()]+')</div></div>'
    +'<div class="info"><div class="nm">'+esc(m['会議名'])+' <span class="badge'+(n<=3?' red':'')+'">'+(n===0?'本日':'あと'+n+'日')+'</span></div>'
-   +'<div class="small muted">'+(m['時間']?esc(m['時間'])+' / ':'')+'場所：'+esc(m['場所']||'未定')+'</div>'
+   +'<div class="place"><span class="pl">場所</span>'+esc(meetPlace(m).place)+'</div>'
+   +(meetPlace(m).time?'<div class="small muted">時間：'+esc(meetPlace(m).time)+'</div>':'')
    +(m['協議のポイント']?'<div class="pts"><b>協議のポイント</b>\n'+esc(m['協議のポイント'])+'</div>':'')
    +'<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">'+docs.map(function(x){return link(x['URL'],(x['区分']?x['区分']+'：':'')+x['資料名'],'sub');}).join('')
    +'<a class="btn" href="javascript:void(0)" onclick="go(\'meet\')">資料一覧へ</a></div></div></div>';
@@ -289,7 +302,7 @@ function pMeet(){
      var st=past?'<span class="badge gray">終了</span>':(n===0?'<span class="badge red">本日</span>':'<span class="badge">あと'+n+'日</span>');
      var open=!past&&ms.filter(function(x){var k=diff(x['開催日']);return k!==null&&k>=0;})[0]===m;
      return '<details class="mt'+(past?' past':'')+'"'+(open?' open':'')+'><summary><span class="d">'+fd(m['開催日'],true)+'</span><span class="nm">'+esc(m['会議名'])+'</span>'+(docs.length?'<span class="badge green">資料'+docs.length+'</span>':'')+st+'</summary>'
-      +'<div class="body"><dl class="kv"><dt>日時</dt><dd>'+fd(m['開催日'],true)+(m['時間']?' '+esc(m['時間']):'')+'</dd><dt>場所</dt><dd>'+esc(m['場所']||'未定')+'</dd>'+(m['備考']?'<dt>備考</dt><dd>'+esc(m['備考'])+'</dd>':'')+'</dl>'
+      +'<div class="body"><dl class="kv"><dt>日時</dt><dd>'+fd(m['開催日'],true)+(meetPlace(m).time?' '+esc(meetPlace(m).time):'')+'</dd><dt>場所</dt><dd>'+esc(meetPlace(m).place)+'</dd>'+(m['備考']?'<dt>備考</dt><dd>'+esc(m['備考'])+'</dd>':'')+'</dl>'
       +(m['協議のポイント']?'<div class="pts"><b>協議のポイント</b>\n'+esc(m['協議のポイント'])+'</div>':'')
       +(docs.length?Object.keys(groups).map(function(g){return '<div class="grp"><h4>'+esc(g)+'</h4>'+groups[g].map(function(x){return '<div class="doc"><span class="ic">'+esc(g)+'</span><span style="flex:1">'+esc(x['資料名'])+'</span>'+link(x['URL'],'開く','sub')+'</div>';}).join('')+'</div>';}).join(''):'<div class="empty">資料はまだ登録されていません。</div>')
       +'</div></details>';
