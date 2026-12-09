@@ -74,6 +74,8 @@ h2 .more{margin-left:auto;font-size:13px;font-weight:normal}
 .datebox .w{font-size:12px;color:var(--muted)}
 .next .info{flex:1;min-width:220px}
 .next .info .nm{font-size:16px;font-weight:bold}
+.kind{display:inline-block;font-size:11px;font-weight:bold;color:var(--navy);border:1px solid var(--navy);border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:2px}
+.kind.rk{color:#b5402a;border-color:#b5402a}
 .place{margin-top:6px;font-size:16px;font-weight:bold;color:var(--navy)}
 .place .pl{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background:var(--blue);border-radius:4px;padding:1px 8px;margin-right:8px;vertical-align:2px}
 .pts{white-space:pre-wrap;background:#fafbfc;border-left:3px solid var(--blue);padding:8px 12px;margin-top:8px;font-size:14px}
@@ -229,18 +231,34 @@ function meetPlace(m){
   if(!pl||/参照|確認/.test(pl))pl='未定(決まり次第掲載いたします)';
   return {place:pl,time:tm};
 }
-function nextMeeting(){
-  var ms=D.meetings.filter(function(m){var n=diff(m['開催日']);return n!==null&&n>=0;}).sort(function(a,b){return pd(a['開催日'])-pd(b['開催日']);});
-  if(!ms.length)return '<div class="card empty">予定されている委員会はありません。</div>';
-  var m=ms[0],d=pd(m['開催日']),n=diff(m['開催日']);
-  var docs=D.materials.filter(function(x){return x['会議名']===m['会議名'];});
-  return '<div class="card next"><div class="datebox"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">('+WD[d.getDay()]+')</div></div>'
-   +'<div class="info"><div class="nm">'+esc(m['会議名'])+' <span class="badge'+(n<=3?' red':'')+'">'+(n===0?'本日':'あと'+n+'日')+'</span></div>'
-   +'<div class="place"><span class="pl">場所</span>'+esc(meetPlace(m).place)+'</div>'
-   +(meetPlace(m).time?'<div class="small muted">時間：'+esc(meetPlace(m).time)+'</div>':'')
+function dateBox(s){var d=pd(s);return '<div class="datebox"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">('+WD[d.getDay()]+')</div></div>';}
+function dayBadge(s){var n=diff(s);return ' <span class="badge'+(n<=3?' red':'')+'">'+(n===0?'本日':'あと'+n+'日')+'</span>';}
+function meetCard(m){
+  var docs=D.materials.filter(function(x){return x['会議名']===m['会議名'];}),mp=meetPlace(m);
+  return '<div class="card next">'+dateBox(m['開催日'])
+   +'<div class="info"><div class="nm"><span class="kind">委員会</span>'+esc(m['会議名'])+dayBadge(m['開催日'])+'</div>'
+   +'<div class="place"><span class="pl">場所</span>'+esc(mp.place)+'</div>'
+   +(mp.time?'<div class="small muted">時間：'+esc(mp.time)+'</div>':'')
    +(m['協議のポイント']?'<div class="pts"><b>協議のポイント</b>\n'+esc(m['協議のポイント'])+'</div>':'')
    +'<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">'+docs.map(function(x){return link(x['URL'],(x['区分']?x['区分']+'：':'')+x['資料名'],'sub');}).join('')
    +'<a class="btn" href="javascript:void(0)" onclick="go(\'meet\')">資料一覧へ</a></div></div></div>';
+}
+function reikaiCard(r){
+  var pl=String(r.location||'').trim()||'未定(決まり次第掲載いたします)';
+  return '<div class="card next">'+dateBox(r.date)
+   +'<div class="info"><div class="nm"><span class="kind rk">例会</span>'+esc(r.title)+dayBadge(r.date)+'</div>'
+   +'<div class="place"><span class="pl">場所</span>'+esc(pl)+'</div>'
+   +(r.time?'<div class="small muted">時間：'+esc(r.time)+'〜</div>':'')+'</div></div>';
+}
+function nextMeeting(){
+  var items=[];
+  var ms=D.meetings.filter(function(m){var n=diff(m['開催日']);return n!==null&&n>=0;}).sort(function(a,b){return pd(a['開催日'])-pd(b['開催日']);});
+  if(ms.length)items.push({date:ms[0]['開催日'],html:meetCard(ms[0])});
+  var rs=(D.reikai||[]).filter(function(r){var n=diff(r.date);return n!==null&&n>=0;}).sort(function(a,b){return pd(a.date)-pd(b.date);});
+  if(rs.length)items.push({date:rs[0].date,html:reikaiCard(rs[0])});
+  if(!items.length)return '<div class="card empty">予定されている例会・委員会はありません。</div>';
+  items.sort(function(a,b){return pd(a.date)-pd(b.date);});
+  return '<div class="list" style="gap:12px">'+items.map(function(x){return x.html;}).join('')+'</div>';
 }
 
 function openResponses(){
@@ -274,7 +292,7 @@ function pTop(){
   var rs=openResponses();
   return notices()
    +'<h2>担当事業までのカウントダウン</h2>'+countdowns()
-   +'<h2>次回の委員会</h2>'+nextMeeting()
+   +'<h2>次回の例会・委員会</h2>'+nextMeeting()
    +'<div class="two"><div><h2>回答待ちの出欠・アンケート<span class="more"><a href="javascript:void(0)" onclick="go(\'resp\')">すべて見る</a></span></h2>'
    +(rs.length?'<div class="list">'+rs.slice(0,4).map(function(r){return respRow(r,false);}).join('')+'</div>':'<div class="empty">現在、回答待ちはありません。</div>')
    +'</div><div><h2>直近の〆切・配信日(2週間)</h2>'+deadlines()+'</div></div>';
