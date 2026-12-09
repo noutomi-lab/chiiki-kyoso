@@ -76,6 +76,11 @@ h2 .more{margin-left:auto;font-size:13px;font-weight:normal}
 .next .info .nm{font-size:16px;font-weight:bold}
 .kind{display:inline-block;font-size:11px;font-weight:bold;color:var(--navy);border:1px solid var(--navy);border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:2px}
 .kind.rk{color:#b5402a;border-color:#b5402a}
+.quick{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 6px}
+.qbtn{flex:1 1 220px;display:flex;flex-direction:column;background:var(--navy);color:#fff;text-decoration:none;border-radius:12px;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.qbtn .qt{font-weight:bold;font-size:16px}
+.qbtn .qt:before{content:"\1F4C4  "}
+.qbtn .qs{font-size:12px;opacity:.85;margin-top:2px}
 .place{margin-top:6px;font-size:16px;font-weight:bold;color:var(--navy)}
 .place .pl{display:inline-block;font-size:12px;font-weight:bold;color:#fff;background:var(--blue);border-radius:4px;padding:1px 8px;margin-right:8px;vertical-align:2px}
 .pts{white-space:pre-wrap;background:#fafbfc;border-left:3px solid var(--blue);padding:8px 12px;margin-top:8px;font-size:14px}
@@ -288,9 +293,15 @@ function notices(){
   return '<h2>お知らせ</h2>'+ns.map(function(n){return '<div class="notice'+(String(n['重要']).trim()?' imp':'')+'"><span class="muted small">'+fd(n['掲載日'],true)+'</span>　'+esc(n['内容'])+(n['リンク']?' <a href="'+esc(n['リンク'])+'" target="_blank" rel="noopener">詳しく</a>':'')+'</div>';}).join('');
 }
 
+/* リンク集で区分が「よく使う」のものをトップの上部に大きなボタンで表示 */
+function quickLinks(){
+  var ls=(D.links||[]).filter(function(l){return String(l['区分']).trim()==='よく使う'&&l['URL'];});
+  if(!ls.length)return '';
+  return '<div class="quick">'+ls.map(function(l){return '<a class="qbtn" href="'+esc(l['URL'])+'" target="_blank" rel="noopener"><span class="qt">'+esc(l['名称'])+'</span>'+(l['説明']?'<span class="qs">'+esc(l['説明'])+'</span>':'')+'</a>';}).join('')+'</div>';
+}
 function pTop(){
   var rs=openResponses();
-  return notices()
+  return quickLinks()+notices()
    +'<h2>担当事業までのカウントダウン</h2>'+countdowns()
    +'<h2>次回の例会・委員会</h2>'+nextMeeting()
    +'<div class="two"><div><h2>回答待ちの出欠・アンケート<span class="more"><a href="javascript:void(0)" onclick="go(\'resp\')">すべて見る</a></span></h2>'
