@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地域共創委員会</title>
+<meta name="apple-mobile-web-app-title" content="地域共創委員会">
+<meta name="theme-color" content="#1e4076">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  var PORTAL = 'https://script.google.com/macros/s/AKfycbwY1zVeujGLGUhzJLd4uK5uVo0dxx320Mq2x-AJ3Jd8vZbbIYNC4dDaZcTuv7wU2jv8/exec';
+  // ホーム画面から開いたとき(?go=1)はポータルへ移動
+  if (/[?&]go=1/.test(location.search)) { location.replace(PORTAL); }
+</script>
+<style>
+  body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(#1e4076,#346fb2);min-height:100vh;color:#1f2a3d;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:28px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}
+  img{width:96px;height:96px;border-radius:22px}
+  h1{font-size:20px;margin:14px 0 4px}
+  .sub{font-size:13px;color:#667;margin-bottom:18px}
+  .steps{text-align:left;background:#f3f6fb;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;margin-bottom:18px}
+  .steps b{color:#1e4076}
+  a.btn{display:block;background:#1e4076;color:#fff;text-decoration:none;padding:14px;border-radius:10px;font-weight:bold}
+  .note{font-size:12px;color:#889;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="apple-touch-icon.png" alt="">
+  <h1>2027年度 地域共創委員会 ポータル</h1>
+  <div class="sub">新潟青年会議所 地域共創委員会メンバー専用</div>
+  <div class="steps">
+    <b>iPhoneの方</b><br>
+    画面下の共有ボタン(□に↑)→｢ホーム画面に追加｣→｢追加｣<br>
+    <b>Androidの方</b><br>
+    右上のメニュー(︙)→｢ホーム画面に追加｣→｢追加｣
+  </div>
+  <a class="btn" href="" id="open">ポータルを開く</a>
+  <div class="note">ホーム画面のアイコンから開くと、ポータルのログイン画面が表示されます。</div>
+</div>
+<script>
+  document.getElementById('open').href = PORTAL;
+  // ホーム画面に追加されるアドレスを ?go=1 付きにしておく
+  if (!/[?&]go=1/.test(location.search)) { history.replaceState(null, '', location.pathname + '?go=1'); }
+</script>
+</body>
+</html>
