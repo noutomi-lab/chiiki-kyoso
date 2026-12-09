@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>地域共創委員会</title>
 <meta name="apple-mobile-web-app-title" content="地域共創委員会">
@@ -10,41 +9,337 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>
-  var PORTAL = 'https://script.google.com/macros/s/AKfycbwY1zVeujGLGUhzJLd4uK5uVo0dxx320Mq2x-AJ3Jd8vZbbIYNC4dDaZcTuv7wU2jv8/exec';
-  // ホーム画面から開いたとき(?go=1)はポータルへ移動
-  if (/[?&]go=1/.test(location.search)) { location.replace(PORTAL); }
-</script>
+
+<base target="_top">
+<meta charset="utf-8">
 <style>
-  body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(#1e4076,#346fb2);min-height:100vh;color:#1f2a3d;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
-  .card{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:28px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}
-  img{width:96px;height:96px;border-radius:22px}
-  h1{font-size:20px;margin:14px 0 4px}
-  .sub{font-size:13px;color:#667;margin-bottom:18px}
-  .steps{text-align:left;background:#f3f6fb;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;margin-bottom:18px}
-  .steps b{color:#1e4076}
-  a.btn{display:block;background:#1e4076;color:#fff;text-decoration:none;padding:14px;border-radius:10px;font-weight:bold}
-  .note{font-size:12px;color:#889;margin-top:14px}
+:root{
+  --navy:#1f3a5f; --blue:#2f6fb3; --sky:#e8f1fb; --line:#d8e0ea; --text:#1d2530; --muted:#667085;
+  --red:#d64541; --orange:#e98b2a; --green:#2e9e6a; --bg:#f4f6f9; --card:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.6}
+a{color:var(--blue)}
+.hidden{display:none!important}
+
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#1f3a5f 0%,#2f6fb3 60%,#6fb3de 100%)}
+.login-card{background:#fff;border-radius:16px;padding:32px 28px;width:100%;max-width:380px;box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center}
+.login-card img{width:84px;height:84px;border-radius:50%;margin-bottom:8px}
+.login-card h1{font-size:18px;margin:4px 0 4px;color:var(--navy)}
+.login-card p.sub{margin:0 0 20px;color:var(--muted);font-size:13px}
+.login-card label{display:block;text-align:left;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.login-card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.login-card button{margin-top:20px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+.login-card button:disabled{opacity:.6}
+.err{color:var(--red);font-size:13px;margin-top:12px;min-height:1em}
+
+/* layout */
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
+.hbar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.hbar img{width:34px;height:34px;border-radius:50%}
+.hbar .t{font-weight:bold;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:54px;z-index:9}
+nav .in{max-width:1080px;margin:0 auto;display:flex;overflow-x:auto;padding:0 8px}
+nav button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font-size:14px;color:var(--muted);cursor:pointer;font-family:inherit}
+nav button.on{color:var(--navy);border-bottom-color:var(--blue);font-weight:bold}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+h2{font-size:17px;color:var(--navy);margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+h2:first-child{margin-top:4px}
+h2 .more{margin-left:auto;font-size:13px;font-weight:normal}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.empty{color:var(--muted);font-size:14px;padding:6px 0}
+
+/* countdown */
+.cd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cd{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;overflow:hidden}
+.cd:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--blue)}
+.cd .nm{font-size:13px;font-weight:bold;color:var(--navy);min-height:2.6em}
+.cd .num{font-size:34px;font-weight:bold;color:var(--blue);line-height:1.1;margin-top:4px}
+.cd .num small{font-size:14px;margin-left:2px;color:var(--text)}
+.cd .tbd{font-size:15px;font-weight:bold;color:var(--orange);margin-top:8px}
+.cd .dt{font-size:12px;color:var(--muted);margin-top:4px}
+.cd.soon:before{background:var(--red)} .cd.soon .num{color:var(--red)}
+.cd.done{opacity:.55} .cd.done:before{background:#aaa}
+
+/* next meeting */
+.next{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.datebox{background:var(--sky);border-radius:10px;padding:10px 14px;text-align:center;min-width:92px}
+.datebox .m{font-size:12px;color:var(--blue)}
+.datebox .d{font-size:30px;font-weight:bold;color:var(--navy);line-height:1}
+.datebox .w{font-size:12px;color:var(--muted)}
+.next .info{flex:1;min-width:220px}
+.next .info .nm{font-size:16px;font-weight:bold}
+.pts{white-space:pre-wrap;background:#fafbfc;border-left:3px solid var(--blue);padding:8px 12px;margin-top:8px;font-size:14px}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.row .d{flex:0 0 auto;font-size:13px;color:var(--muted);min-width:84px}
+.row .x{flex:1;min-width:0}
+.row .x .ttl{font-weight:bold;word-break:break-all}
+.row .x .meta{font-size:12px;color:var(--muted)}
+.badge{flex:0 0 auto;font-size:12px;border-radius:999px;padding:2px 10px;background:var(--sky);color:var(--blue);white-space:nowrap}
+.badge.red{background:#fdecec;color:var(--red)} .badge.gray{background:#eee;color:#777} .badge.green{background:#e6f6ee;color:var(--green)} .badge.orange{background:#fff2e3;color:var(--orange)}
+.btn{display:inline-block;flex:0 0 auto;background:var(--navy);color:#fff;text-decoration:none;border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.btn.sub{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr} .row{flex-wrap:wrap} .row .d{flex:1 1 100%;min-width:0} .row .x{flex:1 1 100%} .kv{grid-template-columns:80px 1fr}}
+
+/* meetings */
+.mt{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.mt summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:12px 14px}
+.mt summary::-webkit-details-marker{display:none}
+.mt summary .d{min-width:110px;font-size:13px;color:var(--muted)}
+.mt summary .nm{flex:1;font-weight:bold}
+.mt .body{border-top:1px solid var(--line);padding:12px 14px;background:#fcfdfe}
+.mt .grp{margin-top:10px}
+.mt .grp h4{margin:0 0 6px;font-size:13px;color:var(--navy)}
+.doc{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.doc:last-child{border-bottom:0}
+.doc .ic{font-size:11px;background:var(--navy);color:#fff;border-radius:4px;padding:1px 6px}
+.mt.past summary{opacity:.7}
+
+/* project */
+.pj{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.pj .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pj .top .nm{font-size:16px;font-weight:bold;color:var(--navy);flex:1}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{background:var(--sky);color:var(--navy);font-weight:bold;white-space:nowrap}
+tr.past td{color:#9aa3ad}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+iframe.cal{width:100%;height:600px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.notice{background:#fff8e6;border:1px solid #f3d9a4;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:8px}
+.notice.imp{background:#fdecec;border-color:#f2b8b6}
 </style>
 </head>
 <body>
-<div class="card">
-  <img src="apple-touch-icon.png" alt="">
-  <h1>2027年度 地域共創委員会 ポータル</h1>
-  <div class="sub">新潟青年会議所 地域共創委員会メンバー専用</div>
-  <div class="steps">
-    <b>iPhoneの方</b><br>
-    画面下の共有ボタン(□に↑)→｢ホーム画面に追加｣→｢追加｣<br>
-    <b>Androidの方</b><br>
-    右上のメニュー(︙)→｢ホーム画面に追加｣→｢追加｣
+
+<!-- ログイン -->
+<section id="login" class="hidden">
+  <div class="login-card">
+    <img src="apple-touch-icon.png" alt="">
+    <h1>2027年度 地域共創委員会 ポータル</h1>
+    <p class="sub">新潟青年会議所 地域共創委員会メンバー専用</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="lid">ログインID</label>
+      <input id="lid" name="username" autocomplete="username" required>
+      <label for="lpw">パスワード</label>
+      <input id="lpw" name="password" type="password" autocomplete="current-password" required>
+      <button id="lbtn" type="submit">ログイン</button>
+      <div class="err" id="lerr"></div>
+    </form>
   </div>
-  <a class="btn" href="" id="open">ポータルを開く</a>
-  <div class="note">ホーム画面のアイコンから開くと、ポータルのログイン画面が表示されます。</div>
-</div>
+</section>
+
+<!-- ポータル -->
+<section id="app" class="hidden">
+  <header><div class="hbar">
+    <img src="apple-touch-icon.png" alt="">
+    <div class="t" id="ptitle">2027年度 地域共創委員会 ポータル</div>
+    <button onclick="doLogout()">ログアウト</button>
+  </div></header>
+  <nav><div class="in" id="nav">
+    <button data-p="top" class="on">トップ</button>
+    <button data-p="resp">出欠回答</button>
+    <button data-p="meet">委員会・資料</button>
+    <button data-p="proj">担当事業</button>
+    <button data-p="sched">スケジュール</button>
+    <button data-p="rule">ルール・リンク</button>
+  </div></nav>
+  <main id="main"><div class="loading">読み込み中…</div></main>
+</section>
+
 <script>
-  document.getElementById('open').href = PORTAL;
-  // ホーム画面に追加されるアドレスを ?go=1 付きにしておく
-  if (!/[?&]go=1/.test(location.search)) { history.replaceState(null, '', location.pathname + '?go=1'); }
+var TOKEN_KEY='kyoso_portal_token', token=null, D=null, page='top';
+var WD=['日','月','火','水','木','金','土'];
+
+function store(k,v){try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){}}
+function load(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pd(s){if(!s)return null;var m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+function fd(s,withYear){var d=pd(s);if(!d)return '';return (withYear?d.getFullYear()+'/':'')+(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')';}
+function diff(s){var d=pd(s),t=pd(D.today);if(!d||!t)return null;return Math.round((d-t)/86400000);}
+function link(u,label,cls){return u?'<a class="btn'+(cls?' '+cls:'')+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(label||'開く')+'</a>':'';}
+var API='https://script.google.com/macros/s/AKfycbwY1zVeujGLGUhzJLd4uK5uVo0dxx320Mq2x-AJ3Jd8vZbbIYNC4dDaZcTuv7wU2jv8/exec';
+function call(fn){var args=[].slice.call(arguments,1);return fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){if(!j.ok)throw new Error(j.error);return j.result;});}
+
+/* ログイン */
+document.getElementById('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var b=document.getElementById('lbtn'),er=document.getElementById('lerr');
+  b.disabled=true;er.textContent='';
+  call('login',document.getElementById('lid').value.trim(),document.getElementById('lpw').value).then(function(r){
+    b.disabled=false;
+    if(r&&r.ok){token=r.token;store(TOKEN_KEY,token);document.getElementById('lpw').value='';start();}
+    else er.textContent=(r&&r.message)||'ログインできませんでした。';
+  }).catch(function(){b.disabled=false;er.textContent='通信に失敗しました。時間をおいて再度お試しください。';});
+});
+function showLogin(){document.getElementById('app').classList.add('hidden');document.getElementById('login').classList.remove('hidden');}
+function doLogout(){call('logout',token).catch(function(){});token=null;store(TOKEN_KEY,null);D=null;showLogin();}
+function start(){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('main').innerHTML='<div class="loading">読み込み中…</div>';
+  call('getPortalData',token).then(function(d){D=d;document.getElementById('ptitle').textContent=d.title;render();})
+  .catch(function(e){ if(String(e&&e.message||e).indexOf('AUTH')>=0){token=null;store(TOKEN_KEY,null);showLogin();} else document.getElementById('main').innerHTML='<div class="loading">読み込みに失敗しました。再読み込みしてください。</div>'; });
+}
+document.getElementById('nav').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;page=b.dataset.p;
+  [].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
+  render();window.scrollTo(0,0);
+});
+
+/* 描画 */
+function render(){
+  if(!D)return;
+  var f={top:pTop,resp:pResp,meet:pMeet,proj:pProj,sched:pSched,rule:pRule}[page];
+  document.getElementById('main').innerHTML=f();
+}
+
+function countdowns(){
+  var ps=D.projects.slice().sort(function(a,b){return (+a['表示順']||99)-(+b['表示順']||99);});
+  return '<div class="cd-grid">'+ps.map(function(p){
+    var n=diff(p['開催日']),cls='',body;
+    if(n===null){body='<div class="tbd">'+esc(p['開催時期']||'日程未定')+'</div><div class="dt">日程調整中</div>';}
+    else if(n>0){cls=n<=30?' soon':'';body='<div class="num">あと'+n+'<small>日</small></div><div class="dt">'+fd(p['開催日'],true)+(p['場所']?' / '+esc(p['場所']):'')+'</div>';}
+    else if(n===0){cls=' soon';body='<div class="num">本日<small>開催</small></div><div class="dt">'+fd(p['開催日'],true)+'</div>';}
+    else {cls=' done';body='<div class="tbd" style="color:#888">終了</div><div class="dt">'+fd(p['開催日'],true)+'</div>';}
+    return '<div class="cd'+cls+'"><div class="nm">'+esc(p['略称']||p['事業名'])+'</div>'+body+'</div>';
+  }).join('')+'</div>';
+}
+
+function nextMeeting(){
+  var ms=D.meetings.filter(function(m){var n=diff(m['開催日']);return n!==null&&n>=0;}).sort(function(a,b){return pd(a['開催日'])-pd(b['開催日']);});
+  if(!ms.length)return '<div class="card empty">予定されている委員会はありません。</div>';
+  var m=ms[0],d=pd(m['開催日']),n=diff(m['開催日']);
+  var docs=D.materials.filter(function(x){return x['会議名']===m['会議名'];});
+  return '<div class="card next"><div class="datebox"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">('+WD[d.getDay()]+')</div></div>'
+   +'<div class="info"><div class="nm">'+esc(m['会議名'])+' <span class="badge'+(n<=3?' red':'')+'">'+(n===0?'本日':'あと'+n+'日')+'</span></div>'
+   +'<div class="small muted">'+(m['時間']?esc(m['時間'])+' / ':'')+'場所：'+esc(m['場所']||'未定')+'</div>'
+   +(m['協議のポイント']?'<div class="pts"><b>協議のポイント</b>\n'+esc(m['協議のポイント'])+'</div>':'')
+   +'<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">'+docs.map(function(x){return link(x['URL'],(x['区分']?x['区分']+'：':'')+x['資料名'],'sub');}).join('')
+   +'<a class="btn" href="javascript:void(0)" onclick="go(\'meet\')">資料一覧へ</a></div></div></div>';
+}
+
+function openResponses(){
+  return D.responses.filter(function(r){
+    if(String(r['掲載を終える']||'').trim())return false;
+    var n=diff(r['回答期限']);return n===null||n>=0;
+  }).sort(function(a,b){var x=pd(a['回答期限']),y=pd(b['回答期限']);if(!x)return 1;if(!y)return -1;return x-y;});
+}
+function respRow(r,closed){
+  var n=diff(r['回答期限']),b;
+  if(closed)b='<span class="badge gray">締切済</span>';
+  else if(n===null)b='<span class="badge">期限なし</span>';
+  else if(n===0)b='<span class="badge red">本日締切</span>';
+  else b='<span class="badge'+(n<=3?' red':n<=7?' orange':'')+'">あと'+n+'日</span>';
+  return '<div class="row"><div class="d">'+(r['回答期限']?fd(r['回答期限'])+'まで':'')+'</div><div class="x"><div class="ttl">'+esc(r['行事・会議名'])+'</div><div class="meta">'+esc([r['回答方法'],r['依頼元'],r['備考']].filter(Boolean).join(' / '))+'</div></div>'+b+(closed?'':link(r['回答先URL'],'回答する'))+'</div>';
+}
+
+function deadlines(){
+  var ev=(D.events||[]).filter(function(e){var n=diff(e.date);return n!==null&&n>=0&&n<=14&&/〆|配信日/.test(e.title);});
+  if(!ev.length)return '<div class="empty">今後2週間の〆切・配信日はありません。</div>';
+  return '<div class="list">'+ev.map(function(e){var n=diff(e.date);return '<div class="row"><div class="d">'+fd(e.date)+'</div><div class="x"><div class="ttl" style="font-weight:normal">'+esc(e.title)+'</div></div><span class="badge'+(n<=2?' red':'')+'">'+(n===0?'本日':'あと'+n+'日')+'</span></div>';}).join('')+'</div>';
+}
+
+function notices(){
+  var ns=D.notices.slice().sort(function(a,b){return pd(b['掲載日'])-pd(a['掲載日']);}).slice(0,5);
+  if(!ns.length)return '';
+  return '<h2>お知らせ</h2>'+ns.map(function(n){return '<div class="notice'+(String(n['重要']).trim()?' imp':'')+'"><span class="muted small">'+fd(n['掲載日'],true)+'</span>　'+esc(n['内容'])+(n['リンク']?' <a href="'+esc(n['リンク'])+'" target="_blank" rel="noopener">詳しく</a>':'')+'</div>';}).join('');
+}
+
+function pTop(){
+  var rs=openResponses();
+  return notices()
+   +'<h2>担当事業までのカウントダウン</h2>'+countdowns()
+   +'<h2>次回の委員会</h2>'+nextMeeting()
+   +'<div class="two"><div><h2>回答待ちの出欠・アンケート<span class="more"><a href="javascript:void(0)" onclick="go(\'resp\')">すべて見る</a></span></h2>'
+   +(rs.length?'<div class="list">'+rs.slice(0,4).map(function(r){return respRow(r,false);}).join('')+'</div>':'<div class="empty">現在、回答待ちはありません。</div>')
+   +'</div><div><h2>直近の〆切・配信日(2週間)</h2>'+deadlines()+'</div></div>';
+}
+function go(p){page=p;[].forEach.call(document.querySelectorAll('#nav button'),function(x){x.classList.toggle('on',x.dataset.p===p);});render();window.scrollTo(0,0);}
+
+function pResp(){
+  var open=openResponses();
+  var closed=D.responses.filter(function(r){if(String(r['掲載を終える']||'').trim())return false;var n=diff(r['回答期限']);return n!==null&&n<0;}).sort(function(a,b){return pd(b['回答期限'])-pd(a['回答期限']);});
+  return '<h2>受付中の出欠回答・アンケート('+open.length+'件)</h2>'
+   +(open.length?'<div class="list">'+open.map(function(r){return respRow(r,false);}).join('')+'</div>':'<div class="card empty">現在、回答待ちはありません。</div>')
+   +'<h2>締切済み</h2>'+(closed.length?'<div class="list">'+closed.map(function(r){return respRow(r,true);}).join('')+'</div>':'<div class="empty">締切済みの依頼はありません。</div>');
+}
+
+function pMeet(){
+  var dbx=D.links.filter(function(l){return /dropbox/i.test(l['URL']);})[0];
+  var order={'案内文':1,'次第':2,'資料':3,'議事録':4};
+  var ms=D.meetings.slice().sort(function(a,b){return pd(a['開催日'])-pd(b['開催日']);});
+  return '<h2>委員会・資料'+(dbx?'<span class="more">'+link(dbx['URL'],'Dropboxを開く','sub')+'</span>':'')+'</h2>'
+   +'<p class="small muted" style="margin-top:0">会議名を押すと、案内文・次第・資料・議事録が表示されます。</p>'
+   +ms.map(function(m){
+     var n=diff(m['開催日']),past=n!==null&&n<0;
+     var docs=D.materials.filter(function(x){return x['会議名']===m['会議名'];}).sort(function(a,b){return (order[a['区分']]||9)-(order[b['区分']]||9)||(+a['表示順']||0)-(+b['表示順']||0);});
+     var groups={};docs.forEach(function(x){(groups[x['区分']||'資料']=groups[x['区分']||'資料']||[]).push(x);});
+     var st=past?'<span class="badge gray">終了</span>':(n===0?'<span class="badge red">本日</span>':'<span class="badge">あと'+n+'日</span>');
+     var open=!past&&ms.filter(function(x){var k=diff(x['開催日']);return k!==null&&k>=0;})[0]===m;
+     return '<details class="mt'+(past?' past':'')+'"'+(open?' open':'')+'><summary><span class="d">'+fd(m['開催日'],true)+'</span><span class="nm">'+esc(m['会議名'])+'</span>'+(docs.length?'<span class="badge green">資料'+docs.length+'</span>':'')+st+'</summary>'
+      +'<div class="body"><dl class="kv"><dt>日時</dt><dd>'+fd(m['開催日'],true)+(m['時間']?' '+esc(m['時間']):'')+'</dd><dt>場所</dt><dd>'+esc(m['場所']||'未定')+'</dd>'+(m['備考']?'<dt>備考</dt><dd>'+esc(m['備考'])+'</dd>':'')+'</dl>'
+      +(m['協議のポイント']?'<div class="pts"><b>協議のポイント</b>\n'+esc(m['協議のポイント'])+'</div>':'')
+      +(docs.length?Object.keys(groups).map(function(g){return '<div class="grp"><h4>'+esc(g)+'</h4>'+groups[g].map(function(x){return '<div class="doc"><span class="ic">'+esc(g)+'</span><span style="flex:1">'+esc(x['資料名'])+'</span>'+link(x['URL'],'開く','sub')+'</div>';}).join('')+'</div>';}).join(''):'<div class="empty">資料はまだ登録されていません。</div>')
+      +'</div></details>';
+   }).join('');
+}
+
+function pProj(){
+  var dbx=D.links.filter(function(l){return /dropbox/i.test(l['URL']);})[0];
+  var ps=D.projects.slice().sort(function(a,b){return (+a['表示順']||99)-(+b['表示順']||99);});
+  return '<h2>担当事業</h2>'+ps.map(function(p){
+    var n=diff(p['開催日']),cd=n===null?'<span class="badge orange">'+esc(p['開催時期']||'日程未定')+'</span>':(n>0?'<span class="badge'+(n<=30?' red':'')+'">あと'+n+'日</span>':(n===0?'<span class="badge red">本日開催</span>':'<span class="badge gray">終了</span>'));
+    var name=p['事業名'];
+    var rows=(D.joteiRows||[]).filter(function(r){return r[0]===name||(/参画/.test(name)&&/参画/.test(r[0]));});
+    return '<div class="pj"><div class="top"><div class="nm">'+esc(name)+'</div>'+cd+'</div>'
+     +'<dl class="kv"><dt>開催日</dt><dd>'+(p['開催日']?fd(p['開催日'],true):esc(p['開催時期']||'未定'))+'</dd>'
+     +(p['場所']?'<dt>場所</dt><dd>'+esc(p['場所'])+'</dd>':'')
+     +(p['概要']?'<dt>概要</dt><dd>'+esc(p['概要'])+'</dd>':'')
+     +(p['Dropboxフォルダ']?'<dt>資料</dt><dd>Dropbox｢'+esc(p['Dropboxフォルダ'])+'｣フォルダ '+(dbx?link(dbx['URL'],'Dropboxを開く','sub'):'')+'</dd>':'')
+     +(p['LINEグループ']?'<dt>LINE</dt><dd>｢'+esc(p['LINEグループ'])+'｣グループ</dd>':'')+'</dl>'
+     +(rows.length?'<details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--blue)">上程スケジュールを見る('+rows.length+'件)</summary><div class="tw" style="margin-top:8px">'+joteiTable(rows,false)+'</div></details>':'')
+     +'</div>';
+  }).join('');
+}
+
+function joteiTable(rows,withName){
+  return '<table><tr>'+(withName?'<th>事業</th>':'')+'<th>段階</th><th>会議</th><th>区分</th><th>開催日</th><th>事前上程〆</th><th>修正上程〆</th><th>備考</th></tr>'
+   +rows.map(function(r){var n=diff(r[4]),past=n!==null&&n<0;
+     return '<tr'+(past?' class="past"':'')+'>'+(withName?'<td>'+esc(r[0])+'</td>':'')+'<td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td>'+fd(r[4])+'</td><td>'+fd(r[5])+'</td><td>'+fd(r[7])+'</td><td>'+esc(r[8])+'</td></tr>';}).join('')+'</table>';
+}
+
+function pSched(){
+  var ev=(D.events||[]);
+  var cal=D.calendarId?'https://calendar.google.com/calendar/embed?src='+encodeURIComponent(D.calendarId)+'&ctz=Asia%2FTokyo&mode=MONTH&hl=ja&showPrint=0':'';
+  var links=D.links.filter(function(l){return l['区分']==='スケジュール';});
+  return '<h2>今後60日の予定</h2>'
+   +(D.calendarError?'<div class="empty">'+esc(D.calendarError)+'</div>':(ev.length?'<div class="tw"><table><tr><th>日付</th><th>予定</th><th>場所</th></tr>'+ev.map(function(e){return '<tr><td style="white-space:nowrap">'+fd(e.date)+(e.time?' '+esc(e.time):'')+'</td><td>'+esc(e.title)+'</td><td>'+esc(e.location)+'</td></tr>';}).join('')+'</table></div>':'<div class="empty">予定はありません。</div>'))
+   +'<h2>上程スケジュール(日付順)</h2>'+(D.joteiError?'<div class="empty">'+esc(D.joteiError)+'</div>':'<div class="tw">'+joteiTable(D.joteiRows||[],true)+'</div>')
+   +'<h2>資料</h2><div style="display:flex;gap:8px;flex-wrap:wrap">'+links.map(function(l){return link(l['URL'],l['名称'],'sub');}).join('')+'</div>'
+   +(cal?'<h2>共有カレンダー</h2><p class="small muted" style="margin-top:0">共有カレンダーに招待されたGoogleアカウントでログインしている場合に表示されます。</p><iframe class="cal" src="'+esc(cal)+'"></iframe>':'');
+}
+
+function pRule(){
+  var groups={};D.links.forEach(function(l){(groups[l['区分']||'その他']=groups[l['区分']||'その他']||[]).push(l);});
+  return '<h2>委員会運営のルール</h2><div class="tw"><table>'+D.rules.map(function(r){return '<tr><th style="width:190px">'+esc(r['項目'])+'</th><td>'+esc(r['内容'])+'</td></tr>';}).join('')+'</table></div>'
+   +'<h2>リンク集</h2>'+Object.keys(groups).map(function(g){return '<h4 style="margin:14px 0 6px;color:var(--navy)">'+esc(g)+'</h4><div class="list">'+groups[g].map(function(l){return '<div class="row"><div class="x"><div class="ttl">'+esc(l['名称'])+'</div><div class="meta">'+esc(l['説明'])+'</div></div>'+link(l['URL'],'開く')+'</div>';}).join('')+'</div>';}).join('');
+}
+
+/* 起動 */
+token=load(TOKEN_KEY);
+if(token)start(); else showLogin();
 </script>
 </body>
 </html>
