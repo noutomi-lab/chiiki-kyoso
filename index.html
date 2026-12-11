@@ -129,6 +129,20 @@ iframe.cal{width:100%;height:600px;border:1px solid var(--line);border-radius:10
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 .notice{background:#fff8e6;border:1px solid #f3d9a4;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:8px}
 .notice.imp{background:#fdecec;border-color:#f2b8b6}
+.mems{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mem{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:14px}
+.mem .ph{flex:0 0 76px;width:76px;height:100px;border-radius:50%/42%;object-fit:cover;background:var(--sky)}
+.mem .ph.none{display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--navy);font-weight:bold}
+.mem .bd{flex:1;min-width:0}
+.mem .role{display:inline-block;font-size:11px;font-weight:bold;color:#fff;background:var(--navy);border-radius:4px;padding:0 8px}
+.mem .role.r1{background:var(--red)} .mem .role.r2{background:var(--blue)} .mem .role.r3{background:var(--green)}
+.mem .kana{font-size:11px;color:var(--muted);margin-top:4px}
+.mem .nm{font-size:19px;font-weight:bold;color:var(--navy);line-height:1.3}
+.mem .co{font-size:13px;margin-top:4px}
+.mem .biz{font-size:12px;color:var(--muted)}
+.mem dl{margin:8px 0 0;font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
+.mem dt{color:var(--muted)} .mem dd{margin:0;word-break:break-all}
+.mem .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 </style>
 </head>
 <body>
@@ -163,6 +177,7 @@ iframe.cal{width:100%;height:600px;border:1px solid var(--line);border-radius:10
     <button data-p="meet">委員会・資料</button>
     <button data-p="proj">担当事業</button>
     <button data-p="sched">スケジュール</button>
+    <button data-p="mem">メンバー</button>
     <button data-p="rule">ルール・リンク</button>
   </div></nav>
   <main id="main"><div class="loading">読み込み中…</div></main>
@@ -211,7 +226,7 @@ document.getElementById('nav').addEventListener('click',function(e){
 /* 描画 */
 function render(){
   if(!D)return;
-  var f={top:pTop,resp:pResp,meet:pMeet,proj:pProj,sched:pSched,rule:pRule}[page];
+  var f={top:pTop,resp:pResp,meet:pMeet,proj:pProj,sched:pSched,mem:pMem,rule:pRule}[page];
   document.getElementById('main').innerHTML=f();
 }
 
@@ -317,6 +332,33 @@ function pResp(){
   return '<h2>受付中の出欠回答・アンケート('+open.length+'件)</h2>'
    +(open.length?'<div class="list">'+open.map(function(r){return respRow(r,false);}).join('')+'</div>':'<div class="card empty">現在、回答待ちはありません。</div>')
    +'<h2>締切済み</h2>'+(closed.length?'<div class="list">'+closed.map(function(r){return respRow(r,true);}).join('')+'</div>':'<div class="empty">締切済みの依頼はありません。</div>');
+}
+
+
+/* メンバー紹介(データの「メンバー」シート) */
+function jd(s){var m=String(s||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?m[1]+'年'+(+m[2])+'月'+(+m[3])+'日':esc(s);}
+function telA(t,label){t=String(t||'').trim();return t?'<a class="btn sub" href="tel:'+t.replace(/[^\d+]/g,'')+'">'+label+'</a>':'';}
+function pMem(){
+  var ms=(D.members||[]).slice().sort(function(a,b){return (+a['表示順']||99)-(+b['表示順']||99);});
+  if(!ms.length)return '<h2>メンバー紹介</h2><div class="card empty">メンバー情報はまだ登録されていません。</div>';
+  var rc={'委員長':' r1','副委員長':' r2','幹事':' r3'};
+  return '<h2>メンバー紹介<span class="more small muted" style="font-weight:normal">'+ms.length+'名</span></h2>'
+   +'<p class="small muted" style="margin-top:0">委員会内の連絡用です。メンバー以外への共有はお控えください。</p>'
+   +'<div class="mems">'+ms.map(function(m){
+     var ph=/^data:image\//.test(m['写真']||'')?'<img class="ph" src="'+m['写真']+'" alt="">':'<div class="ph none">'+esc(String(m['会員名']).charAt(0))+'</div>';
+     var dl=[['住所',m['住所']],['携帯',m['携帯TEL']],['会社TEL',m['会社TEL']],['メール',m['メールアドレス']],['生年月日',m['生年月日']?jd(m['生年月日']):''],['入会',m['入会年月']]]
+       .filter(function(x){return x[1];}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+(x[0]==='生年月日'?x[1]:esc(x[1]))+'</dd>';}).join('');
+     var mail=String(m['メールアドレス']||'').trim();
+     var addr=String(m['住所']||'').replace(/^〒[\d-]+\s*/,'');
+     return '<div class="mem">'+ph+'<div class="bd">'
+      +'<span class="role'+(rc[m['役職']]||'')+'">'+esc(m['役職'])+'</span>'
+      +'<div class="kana">'+esc(m['フリガナ'])+'</div><div class="nm">'+esc(m['会員名'])+'</div>'
+      +'<div class="co">'+esc(m['会社'])+'</div>'+(m['業務内容']?'<div class="biz">'+esc(m['業務内容'])+'</div>':'')
+      +'<dl>'+dl+'</dl>'
+      +'<div class="acts">'+telA(m['携帯TEL'],'電話する')+(mail?'<a class="btn sub" href="mailto:'+esc(mail)+'">メール</a>':'')
+      +(addr?'<a class="btn sub" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('新潟市'+addr)+'" target="_blank" rel="noopener">地図</a>':'')+'</div>'
+      +'</div></div>';
+   }).join('')+'</div>';
 }
 
 function pMeet(){
