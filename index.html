@@ -256,6 +256,8 @@ function dateBox(s){var d=pd(s);return '<div class="datebox"><div class="m">'+(d
 function dayBadge(s){var n=diff(s);return ' <span class="badge'+(n<=3?' red':'')+'">'+(n===0?'本日':'あと'+n+'日')+'</span>';}
 function meetCard(m){
   var docs=D.materials.filter(function(x){return x['会議名']===m['会議名'];}),mp=meetPlace(m);
+  /* リンク集で区分が「委員会運営」のもの(役割分担など)は、すべての委員会カードに表示 */
+  (D.links||[]).forEach(function(l){if(String(l['区分']||'').trim()==='委員会運営'&&l['URL'])docs.push({'区分':'','資料名':l['名称'],'URL':l['URL']});});
   return '<div class="card next">'+dateBox(m['開催日'])
    +'<div class="info"><div class="nm"><span class="kind">委員会</span>'+esc(m['会議名'])+dayBadge(m['開催日'])+'</div>'
    +'<div class="place"><span class="pl">場所</span>'+esc(mp.place)+'</div>'
