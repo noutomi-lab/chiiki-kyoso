@@ -120,6 +120,20 @@ h2 .more{margin-left:auto;font-size:13px;font-weight:normal}
 .pj .top .nm{font-size:16px;font-weight:bold;color:var(--navy);flex:1}
 .kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px;margin-top:10px}
 .kv dt{color:var(--muted)} .kv dd{margin:0}
+.bg-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.bgr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.bgr .l{flex:1;min-width:0}.bgr .top{display:flex;align-items:center;gap:6px;font-size:12px;color:#666}
+.bgr .t{font-weight:bold;margin-top:2px}.bgr .m{font-size:12px;color:#666;margin-top:2px}
+.bgr .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.bgl{display:flex;flex-direction:column;gap:8px}
+.bg-sum .card{padding:14px 16px}
+.bg-sum .lb{font-size:12px;color:#666}
+.bg-sum .v{font-size:24px;font-weight:bold;margin-top:4px;color:var(--navy)}
+.bg-sum .v.main{font-size:30px}
+.bg-paid{display:flex;flex-wrap:wrap;gap:6px}
+.amt{white-space:nowrap;font-weight:bold;text-align:right;min-width:90px}
+.amt.in{color:var(--green)} .amt.out{color:var(--red)}
+@media(max-width:600px){.bg-sum .card{padding:10px}.bg-sum .v{font-size:16px}.bg-sum .v.main{font-size:18px}.bg-sum .lb{font-size:11px}}
 table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
 th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
 th{background:var(--sky);color:var(--navy);font-weight:bold;white-space:nowrap}
@@ -178,6 +192,7 @@ iframe.cal{width:100%;height:600px;border:1px solid var(--line);border-radius:10
     <button data-p="proj">担当事業</button>
     <button data-p="sched">スケジュール</button>
     <button data-p="mem">メンバー</button>
+    <button data-p="budget">運営費</button>
     <button data-p="rule">ルール・リンク</button>
   </div></nav>
   <main id="main"><div class="loading">読み込み中…</div></main>
@@ -226,7 +241,7 @@ document.getElementById('nav').addEventListener('click',function(e){
 /* 描画 */
 function render(){
   if(!D)return;
-  var f={top:pTop,resp:pResp,meet:pMeet,proj:pProj,sched:pSched,mem:pMem,rule:pRule}[page];
+  var f={top:pTop,resp:pResp,meet:pMeet,proj:pProj,sched:pSched,mem:pMem,budget:pBudget,rule:pRule}[page];
   document.getElementById('main').innerHTML=f();
 }
 
@@ -357,6 +372,55 @@ function pResp(){
 /* メンバー紹介(データの「メンバー」シート) */
 function jd(s){var m=String(s||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?m[1]+'年'+(+m[2])+'月'+(+m[3])+'日':esc(s);}
 function telA(t,label){t=String(t||'').trim();return t?'<a class="btn sub" href="tel:'+t.replace(/[^\d+]/g,'')+'">'+label+'</a>':'';}
+/* 委員会運営費:残高・納入状況・使用履歴(データは「運営費」シート) */
+function yen(n){return Math.round(n).toLocaleString('ja-JP')+'円';}
+function num(v){var n=Number(String(v==null?'':v).replace(/[,，円\s]/g,''));return isFinite(n)?n:0;}
+function pBudget(){
+  var rows=(D.budget||[]).filter(function(r){return r['日付']||r['金額'];}).map(function(r,i){
+    return {i:i,date:r['日付'],kind:String(r['区分']||'').trim(),item:r['項目']||'',body:r['内容']||'',amt:num(r['金額']),who:r['氏名']||'',url:r['領収書URL']||'',note:r['備考']||''};
+  });
+  rows.sort(function(a,b){var x=pd(a.date),y=pd(b.date);return ((x?x.getTime():0)-(y?y.getTime():0))||(a.i-b.i);});
+  var bal=0,tin=0,tout=0,disp=[];
+  rows.forEach(function(r){
+    if(r.kind==='出金'){bal-=r.amt;tout+=r.amt;}else{bal+=r.amt;tin+=r.amt;}
+    var last=disp[disp.length-1];
+    /* 同じ日の運営費徴収は1行にまとめる(個別は納入状況で確認) */
+    if(r.kind!=='出金'&&r.item==='運営費徴収'&&last&&last.grp&&last.date===r.date){last.amt+=r.amt;last.n++;last.bal=bal;return;}
+    var d={date:r.date,kind:r.kind,item:r.item,body:r.body,amt:r.amt,who:r.who,url:r.url,note:r.note,bal:bal};
+    if(r.kind!=='出金'&&r.item==='運営費徴収'){d.grp=true;d.n=1;}
+    disp.push(d);
+  });
+  var h='<h2>委員会運営費</h2>'
+   +'<p class="small muted" style="margin-top:0">地域共創委員会メンバー 運営費(1年間)10,000円。委員会の会場設営費、慶弔時対応、ご卒業生への祝花等に使用し、年間を通じて残金がある場合はお返しいたします。使用時は領収書等を添付して記録します。</p>'
+   +'<div class="bg-sum">'
+   +'<div class="card"><div class="lb">現在の預かり残高</div><div class="v main">'+yen(bal)+'</div></div>'
+   +'<div class="card"><div class="lb">入金合計</div><div class="v">'+yen(tin)+'</div></div>'
+   +'<div class="card"><div class="lb">使用合計</div><div class="v">'+yen(tout)+'</div></div>'
+   +'</div>';
+  /* 納入状況 */
+  var ms=(D.members||[]).slice().sort(function(a,b){return (+a['表示順']||99)-(+b['表示順']||99);});
+  if(ms.length){
+    var paid={};
+    rows.forEach(function(r){if(r.kind!=='出金'&&/運営費/.test(r.item)&&r.who){var k=String(r.who).replace(/\s/g,'');paid[k]=(paid[k]||0)+r.amt;}});
+    var n=0;
+    var chips=ms.map(function(m){var k=String(m['会員名']).replace(/\s/g,''),ok=paid[k]>0;if(ok)n++;
+      return '<span class="badge'+(ok?' green':' gray')+'">'+esc(m['会員名'])+(ok?' 納入済':' 未納')+'</span>';}).join('');
+    h+='<h3 style="margin:18px 0 8px">運営費の納入状況<span class="small muted" style="font-weight:normal;margin-left:8px">'+n+'/'+ms.length+'名</span></h3><div class="card"><div class="bg-paid">'+chips+'</div></div>';
+  }
+  /* 使用履歴 */
+  h+='<h3 style="margin:18px 0 8px">入出金・使用履歴</h3>';
+  if(!rows.length)return h+'<div class="card empty" style="padding:14px 16px">まだ記録はありません。</div>';
+  h+='<div class="bgl">'+disp.slice().reverse().map(function(r){
+    var out=r.kind==='出金';
+    var b=out?'<span class="badge red">使用</span>':'<span class="badge green">入金</span>';
+    var rc=out?(r.url?link(r.url,'領収書','sub'):'<span class="badge orange">領収書未添付</span>'):'';
+    var meta=r.grp?r.n+'名分':[r.body,r.who?(out?'立替:':'')+r.who:'',r.note].filter(Boolean).join(' / ');
+    return '<div class="bgr"><div class="l"><div class="top">'+fd(r.date,true)+b+'</div><div class="t">'+esc(r.item||(out?'使用':'入金'))+'</div>'+(meta?'<div class="m">'+esc(meta)+'</div>':'')+'</div>'
+      +'<div class="r"><div class="amt '+(out?'out':'in')+'">'+(out?'-':'+')+yen(r.amt)+'</div><div class="small muted">残高 '+yen(r.bal)+'</div>'+rc+'</div></div>';
+  }).join('')+'</div>';
+  return h;
+}
+
 function pMem(){
   var ms=(D.members||[]).slice().sort(function(a,b){return (+a['表示順']||99)-(+b['表示順']||99);});
   if(!ms.length)return '<h2>メンバー紹介</h2><div class="card empty">メンバー情報はまだ登録されていません。</div>';
