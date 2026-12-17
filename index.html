@@ -383,12 +383,8 @@ function pBudget(){
   var bal=0,tin=0,tout=0,disp=[];
   rows.forEach(function(r){
     if(r.kind==='出金'){bal-=r.amt;tout+=r.amt;}else{bal+=r.amt;tin+=r.amt;}
-    var last=disp[disp.length-1];
-    /* 同じ日の運営費徴収は1行にまとめる(個別は納入状況で確認) */
-    if(r.kind!=='出金'&&r.item==='運営費徴収'&&last&&last.grp&&last.date===r.date){last.amt+=r.amt;last.n++;last.bal=bal;return;}
-    var d={date:r.date,kind:r.kind,item:r.item,body:r.body,amt:r.amt,who:r.who,url:r.url,note:r.note,bal:bal};
-    if(r.kind!=='出金'&&r.item==='運営費徴収'){d.grp=true;d.n=1;}
-    disp.push(d);
+    /* 1件ずつ表示する(運営費徴収も1名ずつ) */
+    disp.push({date:r.date,kind:r.kind,item:r.item,body:r.body,amt:r.amt,who:r.who,url:r.url,note:r.note,bal:bal});
   });
   var h='<h2>委員会運営費</h2>'
    +'<p class="small muted" style="margin-top:0">地域共創委員会メンバー 運営費(1年間)10,000円。委員会の会場設営費、慶弔時対応、ご卒業生への祝花等に使用し、年間を通じて残金がある場合はお返しいたします。使用時は領収書等を添付して記録します。</p>'
@@ -414,7 +410,7 @@ function pBudget(){
     var out=r.kind==='出金';
     var b=out?'<span class="badge red">使用</span>':'<span class="badge green">入金</span>';
     var rc=out?(r.url?link(r.url,'領収書','sub'):'<span class="badge orange">領収書未添付</span>'):'';
-    var meta=r.grp?r.n+'名分':[r.body,r.who?(out?'立替:':'')+r.who:'',r.note].filter(Boolean).join(' / ');
+    var meta=(out?[r.body,r.who?'立替:'+r.who:'',r.note]:[r.who,r.body,r.note]).filter(Boolean).join(' / ');
     return '<div class="bgr"><div class="l"><div class="top">'+fd(r.date,true)+b+'</div><div class="t">'+esc(r.item||(out?'使用':'入金'))+'</div>'+(meta?'<div class="m">'+esc(meta)+'</div>':'')+'</div>'
       +'<div class="r"><div class="amt '+(out?'out':'in')+'">'+(out?'-':'+')+yen(r.amt)+'</div><div class="small muted">残高 '+yen(r.bal)+'</div>'+rc+'</div></div>';
   }).join('')+'</div>';
